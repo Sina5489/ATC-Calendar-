@@ -1274,8 +1274,8 @@ if (!navigator.onLine) {
           <label class="form-label small">اختلاف روز قمری (تطبیق با رؤیت هلال / تقویم رسمی):</label>
           <select class="form-select" id="settingsHijriOffset">
             <option value="-2">-۲ روز</option>
-            <option value="-1">-۱ روز</option>
-            <option value="0" selected>۰ روز (استاندارد دقیق ام‌القری / نجومی)</option>
+            <option value="-1" selected>-۱ روز (تطبیق با تقویم موردنظر)</option>
+            <option value="0">۰ روز (استاندارد ام‌القری)</option>
             <option value="1">+۱ روز</option>
             <option value="2">+۲ روز</option>
           </select>
@@ -1669,7 +1669,7 @@ class CalendarEngine {
       ? customOffset
       : (typeof window !== 'undefined' && window.settingsManager && window.settingsManager.settings && window.settingsManager.settings.hijriOffset !== undefined
           ? parseInt(window.settingsManager.settings.hijriOffset, 10) || 0
-          : 0);
+          : -1);
 
     const date = new Date(gy, gm - 1, gd);
     if (offset !== 0) {
@@ -2537,7 +2537,7 @@ class SettingsManager {
     this.defaultSettings = {
       darkMode: false,
       fontSize: 'normal', // 'normal', 'medium', 'large'
-      hijriOffset: 0, // Day adjustment offset (-2 to +2)
+      hijriOffset: -1, // Iran calendar alignment: one day earlier than Umm al-Qura
       teamsCount: 5,
       rotation: [1, 3, 5, 2, 4],
       shiftsPer24h: 2, // 1, 2, or 3
@@ -2573,7 +2573,15 @@ class SettingsManager {
   loadSettings() {
     try {
       const saved = localStorage.getItem(this.STORAGE_KEY);
-      return saved ? { ...this.defaultSettings, ...JSON.parse(saved) } : { ...this.defaultSettings };
+      if (!saved) return { ...this.defaultSettings };
+      const parsed = JSON.parse(saved);
+      // One-time migration: align the Hijri date with the requested Iranian calendar date.
+      if (parsed.hijriOffsetVersion !== 1) {
+        parsed.hijriOffset = -1;
+        parsed.hijriOffsetVersion = 1;
+        localStorage.setItem(this.STORAGE_KEY, JSON.stringify(parsed));
+      }
+      return { ...this.defaultSettings, ...parsed };
     } catch (e) {
       return { ...this.defaultSettings };
     }
@@ -3935,7 +3943,7 @@ class AppController {
     if (refTeamEl) refTeamEl.value = s.refDayTeam || 2;
 
     const hijriOffsetEl = document.getElementById('settingsHijriOffset');
-    if (hijriOffsetEl) hijriOffsetEl.value = String(s.hijriOffset !== undefined ? s.hijriOffset : 0);
+    if (hijriOffsetEl) hijriOffsetEl.value = String(s.hijriOffset !== undefined ? s.hijriOffset : -1);
   }
 
   /**
