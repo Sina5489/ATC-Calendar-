@@ -1660,7 +1660,7 @@ class CalendarEngine {
    * Official Iran Hijri month starts for 1405 SH.
    * Source: Final 1405 national calendar, prepared by the Calendar Council,
    * Institute of Geophysics, University of Tehran.
-   * https://www.avazehgostar.com/file/pdf/calendar_1405
+   * https://calendar.ut.ac.ir/documents/2139738/7092644/Calendar-1405.pdf
    * Dates are Gregorian civil dates in Iran's official calendar.
    */
   getIranOfficialHijriDate(gy, gm, gd) {
@@ -2578,6 +2578,7 @@ class SettingsManager {
       darkMode: false,
       fontSize: 'normal', // 'normal', 'medium', 'large'
       hijriOffset: 0, // Official Iranian calendar data is preferred; zero means no manual correction
+      hijriOffsetVersion: 2,
       teamsCount: 5,
       rotation: [1, 3, 5, 2, 4],
       shiftsPer24h: 2, // 1, 2, or 3
@@ -4076,6 +4077,7 @@ class AppController {
       darkMode,
       fontSize,
       hijriOffset,
+      hijriOffsetVersion: 2,
       teamsCount,
       rotation,
       shiftsPer24h,
